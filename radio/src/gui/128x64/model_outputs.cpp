@@ -227,17 +227,18 @@ void onLimitsMenu(const char *result)
 
 void menuModelLimits(event_t event)
 {
+  CN_TABLE;
   uint8_t sub = menuVerticalPosition - HEADER_LINE;
 
   if (sub < MAX_OUTPUT_CHANNELS) {
-    lcdDrawNumber(13*FW, 0, PPM_CH_CENTER(sub)+channelOutputs[sub]/2, RIGHT);
-    lcdDrawText(13*FW, 0, STR_US);
+    lcdDrawNumber(13*FW, CN_HEAD_Y, PPM_CH_CENTER(sub)+channelOutputs[sub]/2, RIGHT);
+    lcdDrawText(13*FW, CN_HEAD_Y, STR_US);
   }
 
   SIMPLE_MENU(STR_MENULIMITS, menuTabModel, MENU_MODEL_OUTPUTS, HEADER_LINE+MAX_OUTPUT_CHANNELS+1);
 
-  for (uint8_t i=0; i<LCD_LINES-1; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    coord_t y = CN_LIST_Y(i);
     uint8_t k = i+menuVerticalOffset;
     LcdFlags attr = (sub==MAX_OUTPUT_CHANNELS) ? INVERS : 0;
 

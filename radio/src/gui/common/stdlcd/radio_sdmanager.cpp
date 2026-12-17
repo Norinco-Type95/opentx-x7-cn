@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 #include "io/frsky_firmware_update.h"
 #include "io/multi_firmware_update.h"
 
@@ -33,6 +34,7 @@ inline void REFRESH_FILES()
 
 void menuRadioSdManagerInfo(event_t event)
 {
+  CN_TABLE;
   SIMPLE_SUBMENU(STR_SD_INFO_TITLE, 1);
 
   lcdDrawTextAlignedLeft(2*FH, STR_SD_TYPE);
@@ -294,6 +296,7 @@ void onUpdateReceiverSelection(const char * result)
 
 void menuRadioSdManager(event_t _event)
 {
+  CN_TABLE;
 #if LCD_W >= 212
   int lastPos = menuVerticalPosition;
 #endif
@@ -488,12 +491,12 @@ void menuRadioSdManager(event_t _event)
       DIR dir;
 
       if (menuVerticalOffset == reusableBuffer.sdManager.offset + 1) {
-        memmove(reusableBuffer.sdManager.lines[0], reusableBuffer.sdManager.lines[1], (NUM_BODY_LINES-1)*sizeof(reusableBuffer.sdManager.lines[0]));
-        memset(reusableBuffer.sdManager.lines[NUM_BODY_LINES-1], 0xff, SD_SCREEN_FILE_LENGTH);
-        NODE_TYPE(reusableBuffer.sdManager.lines[NUM_BODY_LINES-1]) = 1;
+        memmove(reusableBuffer.sdManager.lines[0], reusableBuffer.sdManager.lines[1], (CN_LIST_ROWS-1)*sizeof(reusableBuffer.sdManager.lines[0]));
+        memset(reusableBuffer.sdManager.lines[CN_LIST_ROWS-1], 0xff, SD_SCREEN_FILE_LENGTH);
+        NODE_TYPE(reusableBuffer.sdManager.lines[CN_LIST_ROWS-1]) = 1;
       }
       else if (menuVerticalOffset == reusableBuffer.sdManager.offset - 1) {
-        memmove(reusableBuffer.sdManager.lines[1], reusableBuffer.sdManager.lines[0], (NUM_BODY_LINES-1)*sizeof(reusableBuffer.sdManager.lines[0]));
+        memmove(reusableBuffer.sdManager.lines[1], reusableBuffer.sdManager.lines[0], (CN_LIST_ROWS-1)*sizeof(reusableBuffer.sdManager.lines[0]));
         memset(reusableBuffer.sdManager.lines[0], 0, sizeof(reusableBuffer.sdManager.lines[0]));
       }
       else {
@@ -518,10 +521,10 @@ void menuRadioSdManager(event_t _event)
           bool isfile = !(fno.fattrib & AM_DIR);
 
           if (menuVerticalOffset == 0) {
-            for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
+            for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
               char * line = reusableBuffer.sdManager.lines[i];
               if (line[0] == '\0' || isFilenameLower(isfile, fno.fname, line)) {
-                if (i < NUM_BODY_LINES-1) memmove(reusableBuffer.sdManager.lines[i+1], line, sizeof(reusableBuffer.sdManager.lines[i]) * (NUM_BODY_LINES-1-i));
+                if (i < CN_LIST_ROWS-1) memmove(reusableBuffer.sdManager.lines[i+1], line, sizeof(reusableBuffer.sdManager.lines[i]) * (CN_LIST_ROWS-1-i));
                 memset(line, 0, sizeof(reusableBuffer.sdManager.lines[0]));
                 strcpy(line, fno.fname);
                 NODE_TYPE(line) = isfile;
@@ -530,7 +533,7 @@ void menuRadioSdManager(event_t _event)
             }
           }
           else if (reusableBuffer.sdManager.offset == menuVerticalOffset) {
-            for (int8_t i=NUM_BODY_LINES-1; i>=0; i--) {
+            for (int8_t i=CN_LIST_ROWS-1; i>=0; i--) {
               char * line = reusableBuffer.sdManager.lines[i];
               if (line[0] == '\0' || isFilenameGreater(isfile, fno.fname, line)) {
                 if (i > 0) memmove(reusableBuffer.sdManager.lines[0], reusableBuffer.sdManager.lines[1], sizeof(reusableBuffer.sdManager.lines[0]) * i);
@@ -542,10 +545,10 @@ void menuRadioSdManager(event_t _event)
             }
           }
           else if (menuVerticalOffset > reusableBuffer.sdManager.offset) {
-            if (isFilenameGreater(isfile, fno.fname, reusableBuffer.sdManager.lines[NUM_BODY_LINES-2]) && isFilenameLower(isfile, fno.fname, reusableBuffer.sdManager.lines[NUM_BODY_LINES-1])) {
-              memset(reusableBuffer.sdManager.lines[NUM_BODY_LINES-1], 0, sizeof(reusableBuffer.sdManager.lines[0]));
-              strcpy(reusableBuffer.sdManager.lines[NUM_BODY_LINES-1], fno.fname);
-              NODE_TYPE(reusableBuffer.sdManager.lines[NUM_BODY_LINES-1]) = isfile;
+            if (isFilenameGreater(isfile, fno.fname, reusableBuffer.sdManager.lines[CN_LIST_ROWS-2]) && isFilenameLower(isfile, fno.fname, reusableBuffer.sdManager.lines[CN_LIST_ROWS-1])) {
+              memset(reusableBuffer.sdManager.lines[CN_LIST_ROWS-1], 0, sizeof(reusableBuffer.sdManager.lines[0]));
+              strcpy(reusableBuffer.sdManager.lines[CN_LIST_ROWS-1], fno.fname);
+              NODE_TYPE(reusableBuffer.sdManager.lines[CN_LIST_ROWS-1]) = isfile;
             }
           }
           else {
@@ -563,8 +566,8 @@ void menuRadioSdManager(event_t _event)
     reusableBuffer.sdManager.offset = menuVerticalOffset;
     int index = menuVerticalPosition - HEADER_LINE - menuVerticalOffset;
 
-    for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-      coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+    for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+      coord_t y = CN_LIST_Y(i);
       lcdNextPos = 0;
       LcdFlags attr = (index == i ? INVERS : 0);
       if (reusableBuffer.sdManager.lines[i][0]) {

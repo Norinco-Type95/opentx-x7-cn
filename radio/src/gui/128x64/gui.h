@@ -46,16 +46,25 @@
 #define drawFieldLabel(x, y, str)      lcdDrawTextAlignedLeft(y, str)
 
 #define NUM_BODY_LINES                 (LCD_LINES-1)
-// Keep navigation and painting in sync. Dense screens retain their 8 px grid.
+#include "common/stdlcd/table_layout.h"
+// Use a large heading for lists, with an independent 8 px body grid.
 #if defined(X7_CN) && !defined(BOOT)
 extern bool cnLarge;
+extern bool cnTable;
 struct CnMenuLayout {
-  bool previous;
-  CnMenuLayout(): previous(cnLarge) { cnLarge = true; }
-  ~CnMenuLayout() { cnLarge = previous; }
+  bool previous, previousTable;
+  explicit CnMenuLayout(bool table=false): previous(cnLarge), previousTable(cnTable) {
+    cnLarge = !table;
+    cnTable = table;
+  }
+  ~CnMenuLayout() {
+    cnLarge = previous;
+    cnTable = previousTable;
+  }
 };
+void cnMonitorTitle(const char * s);
 #define CN_SETTINGS CnMenuLayout cnLayout
-#define CN_ROWS (cnLarge ? 4 : NUM_BODY_LINES)
+#define CN_ROWS (cnTable ? CN_LIST_ROWS : (cnLarge ? 4 : NUM_BODY_LINES))
 #define CN_ROW_Y(i) (17 + 12 * (i))
 #else
 #define CN_SETTINGS

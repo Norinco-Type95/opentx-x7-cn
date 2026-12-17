@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -49,6 +49,7 @@ enum ExposFields {
 
 void menuModelExpoOne(event_t event)
 {
+  CN_SETTINGS;
 #if defined(KEYS_GPIO_REG_MDL)
   if (event == EVT_KEY_FIRST(KEY_MODEL)) {
     pushMenu(menuChannelsView);
@@ -66,15 +67,14 @@ void menuModelExpoOne(event_t event)
   }
 #endif
   ExpoData * ed = expoAddress(s_currIdx);
-  drawSource(PSIZE(TR_MENUINPUTS)*FW+FW, 0, MIXSRC_FIRST_INPUT+ed->chn, 0);
+  drawSource(PSIZE(TR_MENUINPUTS)*FW+FW, CN_HEAD_Y, MIXSRC_FIRST_INPUT+ed->chn, 0);
   
   SUBMENU(STR_MENUINPUTS, EXPO_FIELD_MAX, {0, 0, 0, ed->srcRaw >= MIXSRC_FIRST_TELEM ? (uint8_t)0 : (uint8_t)HIDDEN_ROW, 0, 0, LABEL(Curve), 1, CASE_FLIGHT_MODES(LABEL(Flight Mode)) CASE_FLIGHT_MODES((MAX_FLIGHT_MODES-1) | NAVIGATION_LINE_BY_LINE) 0 /*, ...*/});
 
   int8_t sub = menuVerticalPosition;
 
-  coord_t y = MENU_HEADER_HEIGHT + 1;
-
-  for (uint8_t k=0; k<NUM_BODY_LINES; k++) {
+  for (uint8_t k=0; k<CN_ROWS; k++) {
+    coord_t y = CN_ROW_Y(k);
     int i = k + menuVerticalOffset;
     for (int j=0; j<=i; ++j) {
       if (j<(int)DIM(mstate_tab) && mstate_tab[j] == HIDDEN_ROW) {
@@ -151,7 +151,6 @@ void menuModelExpoOne(event_t event)
           ed->carryTrim = -checkIncDecModel(event, carryTrim, notStick ? TRIM_ON : -TRIM_OFF, -TRIM_LAST);
         break;
     }
-    y += FH;
   }
 
   drawFunction(expoFn);

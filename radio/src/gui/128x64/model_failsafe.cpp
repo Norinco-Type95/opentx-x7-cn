@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -45,17 +45,22 @@ void onFailsafeMenu(const char * result)
 
 void menuModelFailsafe(event_t event)
 {
+  CN_TABLE;
   uint8_t sub = menuVerticalPosition;
   const coord_t x = 1;
   const int lim = (g_model.extendedLimits ? (512 * LIMIT_EXT_PERCENT / 100) : 512) * 2;
 
   SIMPLE_SUBMENU_NOTITLE(sentModuleChannels(g_moduleIdx));
 
+#if defined(X7_CN)
+  cnMonitorTitle(STR_FAILSAFESET);
+#else
   lcdDrawText(LCD_W / 2, 0, STR_FAILSAFESET, CENTERED);
   lcdInvertLine(0);
+#endif
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i * FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    coord_t y = CN_LIST_Y(i);
     uint8_t k = i + menuVerticalOffset;
     LcdFlags attr = (sub == k) ? INVERS : 0;
 

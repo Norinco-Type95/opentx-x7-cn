@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 
 #define _STR_MAX(x)                     "/" #x
 #define STR_MAX(x)                     _STR_MAX(x)
@@ -232,6 +233,7 @@ void displayExpoLine(coord_t y, ExpoData * ed)
 
 void menuModelExposAll(event_t event)
 {
+  CN_TABLE;
   int8_t sub = menuVerticalPosition - HEADER_LINE;
   
   if (s_editMode > 0) {
@@ -346,7 +348,7 @@ void menuModelExposAll(event_t event)
           copyExpo(s_currIdx);
           if (IS_NEXT_EVENT(event))
             s_currIdx++;
-          else if (sub-menuVerticalOffset >= 6)
+          else if (sub-menuVerticalOffset >= CN_COPY_EDGE)
             menuVerticalOffset++;
         }
         else if (next_ofs==0 && s_copyMode==COPY_MODE) {
@@ -367,8 +369,8 @@ void menuModelExposAll(event_t event)
       break;
   }
   
-  lcdDrawNumber(FW*sizeof(TR_MENUINPUTS)+FW+FW/2, 0, getExposCount(), RIGHT);
-  lcdDrawText(FW*sizeof(TR_MENUINPUTS)+FW+FW/2, 0, STR_MAX(MAX_EXPOS));
+  lcdDrawNumber(FW*sizeof(TR_MENUINPUTS)+FW+FW/2, CN_HEAD_Y, getExposCount(), RIGHT);
+  lcdDrawText(FW*sizeof(TR_MENUINPUTS)+FW+FW/2, CN_HEAD_Y, STR_MAX(MAX_EXPOS));
 
 #if LCD_W >= 212
   // Value
@@ -394,15 +396,15 @@ void menuModelExposAll(event_t event)
   
   for (int ch=1; ch<=MAX_INPUTS; ch++) {
     ExpoData * ed;
-    coord_t y = MENU_HEADER_HEIGHT+1+(cur-menuVerticalOffset)*FH;
+    coord_t y = CN_LIST_Y(cur-menuVerticalOffset);
     if (i<MAX_EXPOS && (ed=expoAddress(i))->chn+1 == ch && EXPO_VALID(ed)) {
-      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
         drawSource(0, y, ch, 0);
       }
       uint8_t mixCnt = 0;
       do {
         if (s_copyMode) {
-          if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES && s_copySrcCh == ch && s_copyTgtOfs != 0 && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
+          if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS && s_copySrcCh == ch && s_copyTgtOfs != 0 && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
             lcdDrawRect(18, y-1, LCD_W-18, 9, DOTTED);
             cur++; y+=FH;
           }
@@ -415,7 +417,7 @@ void menuModelExposAll(event_t event)
         else if (sub == cur) {
           s_currIdx = i;
         }
-        if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+        if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
           LcdFlags attr = ((s_copyMode || sub != cur) ? 0 : INVERS);
           
           GVAR_MENU_ITEM(EXPO_LINE_WEIGHT_POS, y, ed->weight, MIN_EXPO_WEIGHT, 100, RIGHT | attr | (isExpoActive(i) ? BOLD : 0), 0, 0);
@@ -434,7 +436,7 @@ void menuModelExposAll(event_t event)
         }
         cur++; y+=FH; mixCnt++; i++; ed++;
       } while (i<MAX_EXPOS && ed->chn+1 == ch && EXPO_VALID(ed));
-      if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES && s_copySrcCh == ch && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
+      if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS && s_copySrcCh == ch && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
         lcdDrawRect(EXPO_LINE_SELECT_POS, y-1, LCD_W-EXPO_LINE_SELECT_POS, 9, DOTTED);
         cur++;
       }
@@ -448,7 +450,7 @@ void menuModelExposAll(event_t event)
           attr = INVERS;
         }
       }
-      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
         drawSource(0, y, ch, attr);
         if (s_copyMode == MOVE_MODE && s_copySrcCh == ch) {
           lcdDrawRect(EXPO_LINE_SELECT_POS, y-1, LCD_W-EXPO_LINE_SELECT_POS, 9, DOTTED);

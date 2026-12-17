@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 
 #if defined(GVARS_IN_CURVES_SCREEN)
   #warning "define still not added to CMakeLists.txt"
@@ -43,6 +44,7 @@ void drawCurve(coord_t offset)
 
 void menuModelCurvesAll(event_t event)
 {
+  CN_TABLE;
 #if defined(GVARS_IN_CURVES_SCREEN)
   SIMPLE_MENU(STR_MENUCURVES, menuTabModel, MENU_MODEL_CURVES, HEADER_LINE+MAX_CURVES+MAX_GVARS);
 #else
@@ -67,8 +69,8 @@ void menuModelCurvesAll(event_t event)
       break;
   }
 
-  for (uint8_t i=0; i<LCD_LINES-1; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    coord_t y = CN_LIST_Y(i);
     uint8_t k = i + menuVerticalOffset;
     LcdFlags attr = (sub == k ? INVERS : 0);
 #if defined(GVARS_IN_CURVES_SCREEN)

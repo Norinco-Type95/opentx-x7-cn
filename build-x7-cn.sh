@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 build="${1:-build-x7-cn}"
 python3 radio/util/x7cn/generate.py
 # Match the build timestamp recorded with this release for reproducible binaries.
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1797500879}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1797502872}"
 opts=()
 if [[ -n "${GTEST_ROOT:-}" ]]; then
   opts+=("-DGTEST_SRCDIR=$GTEST_ROOT/src/googletest/googletest" "-DGTEST_INCDIR=$GTEST_ROOT/include")

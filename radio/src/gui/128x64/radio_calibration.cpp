@@ -28,7 +28,7 @@ void menuCommonCalib(event_t event)
 #if defined(X7_CN)
   CN_SETTINGS;
   // Leave the stick graphics starting at row 33 clear.
-  constexpr coord_t instructionY = 12, promptY = 24;
+  constexpr coord_t instructionY = 19, promptY = 19;
 #else
   constexpr coord_t instructionY = MENU_HEADER_HEIGHT+FH, promptY = MENU_HEADER_HEIGHT+2*FH;
 #endif
@@ -99,7 +99,11 @@ void menuCommonCalib(event_t event)
     case CALIB_SET_MIDPOINT:
       // SET MIDPOINT
       lcdDrawText(0*FW, instructionY, STR_SETMIDPOINT, INVERS);
+#if defined(X7_CN)
+      lcdDrawText(LCD_W, CN_HEAD_Y, STR_MENUWHENDONE, RIGHT);
+#else
       lcdDrawTextAlignedLeft(promptY, STR_MENUWHENDONE);
+#endif
       for (uint8_t i=0; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; i++) {
         reusableBuffer.calib.loVals[i] = 15000;
         reusableBuffer.calib.hiVals[i] = -15000;
@@ -118,7 +122,11 @@ void menuCommonCalib(event_t event)
     case CALIB_MOVE_STICKS:
       // MOVE STICKS/POTS
       lcdDrawText(0*FW, instructionY, STR_MOVESTICKSPOTS, INVERS);
+#if defined(X7_CN)
+      lcdDrawText(LCD_W, CN_HEAD_Y, STR_MENUWHENDONE, RIGHT);
+#else
       lcdDrawTextAlignedLeft(promptY, STR_MENUWHENDONE);
+#endif
       for (uint8_t i=0; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; i++) {
         if (abs(reusableBuffer.calib.loVals[i]-reusableBuffer.calib.hiVals[i]) > 50) {
           g_eeGeneral.calib[i].mid = reusableBuffer.calib.midVals[i];
@@ -171,6 +179,7 @@ void menuCommonCalib(event_t event)
 
 void menuRadioCalibration(event_t event)
 {
+  CN_SETTINGS;
   check_submenu_simple(event, 0);
   title(STR_MENUCALIBRATION);
   menuCommonCalib(READ_ONLY() ? 0 : event);
@@ -186,8 +195,13 @@ void menuFirstCalib(event_t event)
     chainMenu(menuMainView);
   }
   else {
+#if defined(X7_CN)
+    CN_SETTINGS;
+    title(STR_MENUCALIBRATION);
+#else
     lcdDrawText(LCD_W / 2, 0, STR_MENUCALIBRATION, CENTERED);
     lcdInvertLine(0);
+#endif
     menuCommonCalib(event);
   }
 }

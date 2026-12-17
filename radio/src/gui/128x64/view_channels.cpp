@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -72,18 +72,31 @@ void menuChannelsViewCommon(event_t event)
   ch = 8 * (g_eeGeneral.view / ALTERNATE_VIEW);
 
   // Screen title
+#if defined(X7_CN)
+  cnMonitorTitle(reusableBuffer.viewChannels.mixersView ? STR_MIXERS_MONITOR : STR_CHANNELS_MONITOR);
+#else
   lcdDrawText(LCD_W / 2, 0, reusableBuffer.viewChannels.mixersView ? STR_MIXERS_MONITOR : STR_CHANNELS_MONITOR, CENTERED);
   lcdInvertLine(0);
+#endif
 
   int16_t limits = 512 * 2;
 
   // Channels
   for (uint8_t line = 0; line < 8; line++) {
     LimitData * ld = limitAddress(ch);
-#if LCD_H > 64
+#if defined(X7_CN)
+    // Preserve the four banks of eight channels and their existing page controls.
+    const uint8_t y = 15 + line * 6;
+    const uint8_t valueY = y;
+    constexpr LcdFlags nameSize = TINSIZE;
+#elif LCD_H > 64
     const uint8_t y = 11 + line * 11;
 #else
     const uint8_t y = 9 + line * 7;
+#endif
+#if !defined(X7_CN)
+    const uint8_t valueY = y + 1;
+    constexpr LcdFlags nameSize = SMLSIZE;
 #endif
     const int32_t val = reusableBuffer.viewChannels.mixersView ? ex_chans[ch] : channelOutputs[ch];
     const uint8_t lenLabel = ZLEN(g_model.limitData[ch].name);
@@ -92,23 +105,27 @@ void menuChannelsViewCommon(event_t event)
     if (lenLabel > 0) {
       if (lenLabel > 4)
         reusableBuffer.viewChannels.longNames = true;
-      lcdDrawSizedText(CHANNEL_NAME_OFFSET, y, g_model.limitData[ch].name, sizeof(g_model.limitData[ch].name), ZCHAR | SMLSIZE);
+      lcdDrawSizedText(CHANNEL_NAME_OFFSET, y, g_model.limitData[ch].name, sizeof(g_model.limitData[ch].name), ZCHAR | nameSize);
     }
     else {
-      putsChn(CHANNEL_NAME_OFFSET, y, ch + 1, SMLSIZE);
+      putsChn(CHANNEL_NAME_OFFSET, y, ch + 1, nameSize);
     }
 
     // Value
 #if defined(PPM_UNIT_US)
-    lcdDrawNumber(CHANNEL_VALUE_OFFSET, y + 1, PPM_CH_CENTER(ch) + val / 2, TINSIZE | RIGHT);
+    lcdDrawNumber(CHANNEL_VALUE_OFFSET, valueY, PPM_CH_CENTER(ch) + val / 2, TINSIZE | RIGHT);
 #elif defined(PPM_UNIT_PERCENT_PREC1)
-    lcdDrawNumber(CHANNEL_VALUE_OFFSET, y + 1, calcRESXto1000(val), PREC1 | TINSIZE | RIGHT);
+    lcdDrawNumber(CHANNEL_VALUE_OFFSET, valueY, calcRESXto1000(val), PREC1 | TINSIZE | RIGHT);
 #else
-    lcdDrawNumber(CHANNEL_VALUE_OFFSET, y + 1, calcRESXto1000(val) / 10, TINSIZE | RIGHT);
+    lcdDrawNumber(CHANNEL_VALUE_OFFSET, valueY, calcRESXto1000(val) / 10, TINSIZE | RIGHT);
 #endif
 
     // Gauge
+#if defined(X7_CN)
+    drawGauge(CHANNEL_GAUGE_OFFSET, y, CHANNEL_BAR_WIDTH, 5, val, limits);
+#else
     drawGauge(CHANNEL_GAUGE_OFFSET, y, CHANNEL_BAR_WIDTH, 6, val, limits);
+#endif
 
     if (!reusableBuffer.viewChannels.mixersView) {
       // Properties

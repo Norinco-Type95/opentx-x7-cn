@@ -249,6 +249,7 @@ void onLogicalSwitchesMenu(const char *result)
 
 void menuModelLogicalSwitches(event_t event)
 {
+  CN_TABLE;
   SIMPLE_MENU(STR_MENULOGICALSWITCHES, menuTabModel, MENU_MODEL_LOGICAL_SWITCHES, HEADER_LINE+MAX_LOGICAL_SWITCHES);
 
   coord_t y = 0;
@@ -278,8 +279,8 @@ void menuModelLogicalSwitches(event_t event)
     }
   }
 
-  for (uint8_t i=0; i<LCD_LINES-1; i++) {
-    y = 1 + (i+1)*FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    y = CN_LIST_Y(i);
     k = i + menuVerticalOffset;
     LogicalSwitchData * cs = lswAddress(k);
 

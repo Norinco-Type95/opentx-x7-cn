@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 
 #define _STR_MAX(x)                     "/" #x
 #define STR_MAX(x)                     _STR_MAX(x)
@@ -231,7 +232,11 @@ void displayMixInfos(coord_t y, MixData * md)
 void displayMixLine(coord_t y, MixData * md, bool active)
 {
   if(active && md->name[0]) {
-    lcdDrawSizedText(FW*sizeof(TR_MIXES)+FW/2, 0, md->name, sizeof(md->name), ZCHAR);
+#if defined(X7_CN)
+    // A named selection replaces the counter. Clear leftover digits of e.g. 64/64.
+    lcdDrawFilledRect(27, 0, 45, 12, SOLID, ERASE);
+#endif
+    lcdDrawSizedText(FW*sizeof(TR_MIXES)+FW/2, CN_HEAD_Y, md->name, sizeof(md->name), ZCHAR);
     if (!md->flightModes || ((md->curve.value || md->swtch) && ((get_tmr10ms() / 200) & 1)))
       displayMixInfos(y, md);
     else
@@ -250,6 +255,7 @@ void displayMixLine(coord_t y, MixData * md, bool active)
 
 void menuModelMixAll(event_t event)
 {
+  CN_TABLE;
 #if defined(KEY_MENU)
   if (event == EVT_KEY_LONG(KEY_MENU)) {
     pushMenu(menuChannelsView);
@@ -371,7 +377,7 @@ void menuModelMixAll(event_t event)
           copyMix(s_currIdx);
           if (IS_NEXT_EVENT(event))
             s_currIdx++;
-          else if (sub - menuVerticalOffset >= 6)
+          else if (sub - menuVerticalOffset >= CN_COPY_EDGE)
             menuVerticalOffset++;
         }
         else if (next_ofs==0 && s_copyMode==COPY_MODE) {
@@ -391,8 +397,8 @@ void menuModelMixAll(event_t event)
       break;
   }
 
-  lcdDrawNumber(FW*sizeof(TR_MIXES)+FW/2, 0, getMixesCount(), 0);
-  lcdDrawText(lcdNextPos, 0, STR_MAX(MAX_MIXERS));
+  lcdDrawNumber(FW*sizeof(TR_MIXES)+FW/2, CN_HEAD_Y, getMixesCount(), 0);
+  lcdDrawText(lcdNextPos, CN_HEAD_Y, STR_MAX(MAX_MIXERS));
 
   // Value
   uint8_t index = mixAddress(s_currIdx)->destCh;
@@ -419,15 +425,15 @@ void menuModelMixAll(event_t event)
 
   for (uint8_t ch=1; ch<=MAX_OUTPUT_CHANNELS; ch++) {
     MixData * md;
-    coord_t y = MENU_HEADER_HEIGHT+1+(cur-menuVerticalOffset)*FH;
+    coord_t y = CN_LIST_Y(cur-menuVerticalOffset);
     if (i<MAX_MIXERS && (md=mixAddress(i))->srcRaw && md->destCh+1 == ch) {
-      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
         putsChn(0, y, ch, 0); // show CHx
       }
       uint8_t mixCnt = 0;
       do {
         if (s_copyMode) {
-          if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES && s_copySrcCh == ch && s_copyTgtOfs != 0 && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
+          if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS && s_copySrcCh == ch && s_copyTgtOfs != 0 && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
             lcdDrawRect(22, y-1, LCD_W-22, 9, DOTTED);
             cur++; y+=FH;
           }
@@ -440,7 +446,7 @@ void menuModelMixAll(event_t event)
         else if (sub == cur) {
           s_currIdx = i;
         }
-        if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+        if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
           LcdFlags attr = ((s_copyMode || sub != cur) ? 0 : INVERS);
 
           if (mixCnt > 0) lcdDrawTextAtIndex(FW, y, STR_VMLTPX2, md->mltpx, 0);
@@ -473,7 +479,7 @@ void menuModelMixAll(event_t event)
         }
         cur++; y+=FH; mixCnt++; i++; md++;
       } while (i<MAX_MIXERS && md->srcRaw && md->destCh+1 == ch);
-      if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES && s_copySrcCh == ch && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
+      if (s_copyMode == MOVE_MODE && cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS && s_copySrcCh == ch && i == (s_copySrcIdx + (s_copyTgtOfs<0))) {
         lcdDrawRect(22, y-1, LCD_W-22, 9, DOTTED);
         cur++;
       }
@@ -494,7 +500,7 @@ void menuModelMixAll(event_t event)
 #endif
         }
       }
-      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < NUM_BODY_LINES) {
+      if (cur-menuVerticalOffset >= 0 && cur-menuVerticalOffset < CN_LIST_ROWS) {
         putsChn(0, y, ch, attr); // show CHx
         if (s_copyMode == MOVE_MODE && s_copySrcCh == ch) {
           lcdDrawRect(22, y-1, LCD_W-22, 9, DOTTED);

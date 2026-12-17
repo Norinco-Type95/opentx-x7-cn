@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -53,10 +53,14 @@ void drawCheckBox(coord_t x, coord_t y, uint8_t value, LcdFlags attr)
 
 void drawScreenIndex(uint8_t index, uint8_t count, uint8_t attr)
 {
-  lcdDrawNumber(LCD_W, 0, count, RIGHT | attr);
+  coord_t y = 0;
+#if defined(X7_CN)
+  if (cnLarge || cnTable) y = CN_HEAD_Y;
+#endif
+  lcdDrawNumber(LCD_W, y, count, RIGHT | attr);
   coord_t x = 1+LCD_W-FW*(count>9 ? 3 : 2);
-  lcdDrawChar(x, 0, '/', attr);
-  lcdDrawNumber(x, 0, index+1, RIGHT | attr);
+  lcdDrawChar(x, y, '/', attr);
+  lcdDrawNumber(x, y, index+1, RIGHT | attr);
 }
 
 void drawVerticalScrollbar(coord_t x, coord_t y, coord_t h, uint16_t offset, uint16_t count, uint8_t visible)
@@ -84,8 +88,27 @@ void drawGauge(coord_t x, coord_t y, coord_t w, coord_t h, int32_t val, int32_t 
   }
 }
 
+#if defined(X7_CN)
+bool cnTable = false;
+void cnMonitorTitle(const char * s)
+{
+  CN_SETTINGS;
+  lcdDrawText(LCD_W / 2, 0, s, CENTERED);
+  lcdDrawSolidFilledRect(0, 0, LCD_W, 12);
+}
+#endif
+
 void title(const char * s)
 {
+#if defined(X7_CN)
+  if (cnTable) {
+    CN_SETTINGS;
+    // Mixed Latin/Han titles share one continuous 12 px highlight.
+    lcdDrawText(0, CN_HEAD_Y, s);
+    lcdDrawSolidFilledRect(0, 0, lcdLastRightPos, 12);
+    return;
+  }
+#endif
   lcdDrawText(0, 0, s, INVERS);
 }
 

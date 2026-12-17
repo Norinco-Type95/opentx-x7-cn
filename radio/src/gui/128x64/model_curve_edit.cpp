@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -89,21 +89,35 @@ void onCurveOneMenu(const char * result)
 
 void menuModelCurveOne(event_t event)
 {
+  CN_SETTINGS;
   CurveData & crv = g_model.curves[s_currIdxSubMenu];
   int8_t * points = curveAddress(s_currIdxSubMenu);
 
-  drawStringWithIndex(PSIZE(TR_MENUCURVES)*FW+FW, 0, STR_CV, s_currIdxSubMenu+1);
+  drawStringWithIndex(PSIZE(TR_MENUCURVES)*FW+FW, CN_HEAD_Y, STR_CV, s_currIdxSubMenu+1);
   
   SIMPLE_SUBMENU(STR_MENUCURVES, 4 + 5+crv.points + (crv.type==CURVE_TYPE_CUSTOM ? 5+crv.points-2 : 0));
 
   // Curve name
+#if defined(X7_CN)
+  lcdDrawTextAlignedLeft(CN_ROW_Y(0), STR_NAME);
+  editName(28, CN_ROW_Y(0), crv.name, sizeof(crv.name), event, menuVerticalPosition == 0);
+#else
   lcdDrawTextAlignedLeft(FH + 1, STR_NAME);
   editName(INDENT_WIDTH, 2 * FH + 1, crv.name, sizeof(crv.name), event, menuVerticalPosition == 0);
+#endif
   
   // Curve type
+#if defined(X7_CN)
+  lcdDrawTextAlignedLeft(CN_ROW_Y(1), NO_INDENT(STR_TYPE));
+#else
   lcdDrawTextAlignedLeft(3 * FH + 1, NO_INDENT(STR_TYPE));
+#endif
   LcdFlags attr = (menuVerticalPosition == 1 ? (s_editMode > 0 ? INVERS | BLINK : INVERS) : 0);
+#if defined(X7_CN)
+  lcdDrawTextAtIndex(26, CN_ROW_Y(1), STR_CURVE_TYPES, crv.type, attr);
+#else
   lcdDrawTextAtIndex(INDENT_WIDTH, 4 * FH + 1, STR_CURVE_TYPES, crv.type, attr);
+#endif
   if (attr) {
     uint8_t newType = checkIncDecModelZero(event, crv.type, CURVE_TYPE_LAST);
     if (newType != crv.type) {
@@ -121,9 +135,15 @@ void menuModelCurveOne(event_t event)
 
   // Curve points
   attr = (menuVerticalPosition==2 ? (s_editMode>0 ? INVERS|BLINK : INVERS) : 0);
+#if defined(X7_CN)
+  lcdDrawTextAlignedLeft(CN_ROW_Y(2), STR_COUNT);
+  lcdDrawNumber(28, CN_ROW_Y(2), 5+crv.points, LEFT|attr);
+  lcdDrawText(lcdLastRightPos+2, CN_ROW_Y(2), TR_CURVE_POINT_CN, attr);
+#else
   lcdDrawTextAlignedLeft(5*FH+1, STR_COUNT);
   lcdDrawNumber(INDENT_WIDTH, 6*FH+1, 5+crv.points, LEFT|attr);
   lcdDrawText(lcdLastRightPos, 6*FH+1, STR_PTS, attr);
+#endif
   if (attr) {
 #if defined(ROTARY_ENCODER_NAVIGATION)
     rotencSpeed = ROTENC_LOWSPEED;
@@ -147,8 +167,13 @@ void menuModelCurveOne(event_t event)
   }
 
   // Curve smooth
+#if defined(X7_CN)
+  lcdDrawTextAlignedLeft(CN_ROW_Y(3), STR_SMOOTH);
+  drawCheckBox(28, CN_ROW_Y(3), crv.smooth, menuVerticalPosition == 3 ? INVERS : 0);
+#else
   lcdDrawTextAlignedLeft(7*FH+1, STR_SMOOTH);
   drawCheckBox(7 * FW, 7 * FH + 1, crv.smooth, menuVerticalPosition == 3 ? INVERS : 0);
+#endif
   if (menuVerticalPosition==3) crv.smooth = checkIncDecModel(event, crv.smooth, 0, 1);
 
   switch (event) {
@@ -210,7 +235,11 @@ void menuModelCurveOne(event_t event)
       }
   
       // Selection X / Y
+#if defined(X7_CN)
+      lcdDrawFilledRect(0, 13, 63, LCD_H-13, SOLID, ERASE);
+#else
       lcdDrawFilledRect(3, 2*FH+4, 7*FW-2, 4*FH-2, SOLID, ERASE);
+#endif
       lcdDrawRect(3, 2*FH+4, 7*FW-2, 4*FH-2);
       drawStringWithIndex(7, 3*FH, STR_PT, i+1, LEFT);
       lcdDrawText(7, 4*FH, "x=");

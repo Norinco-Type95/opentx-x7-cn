@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 #include "options.h"
 #if defined(X7_CN)
 #include "stamp.h"
@@ -43,9 +44,10 @@ constexpr uint8_t COLUMN2_X = 10 * FW;
 
 void menuRadioFirmwareOptions(event_t event)
 {
+  CN_TABLE;
   title(STR_MENU_FIRM_OPTIONS);
 
-  coord_t y = MENU_HEADER_HEIGHT + 1;
+  coord_t y = CN_LIST_Y(0);
   lcdNextPos = INDENT_WIDTH;
 
   for (uint8_t i=0; options[i]; i++) {

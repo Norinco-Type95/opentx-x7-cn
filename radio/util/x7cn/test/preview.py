@@ -47,13 +47,16 @@ def newPage(name):
  u=init()
  call(u,'generalDefault')
  call(u,'modelDefault',0)
+ call(u,'loadCurves')
+ # The mixer task normally initializes these before the screen is drawn.
+ u.mem_write(sym['safetyCh'],struct.pack('<h',-4096)*32)
  u.mem_write(sym['menuHandlers'],struct.pack('<I',sym[name]|1))
  u.mem_write(sym['g_rtcTime'],struct.pack('<I',1797496200))
  return u
 def page(u,name,ev):
  call(u,'lcdClear')
  call(u,name,ev)
- assert val(u,'cnLarge',1)==0
+ assert val(u,'cnLarge',1)==0 and val(u,'cnTable',1)==0
  return screen(u)
 def sheet(pics,path,cols=3,zoom=3):
  pic=Image.new('L',(cols*132+4,((len(pics)+cols-1)//cols)*68+4),150)
@@ -62,7 +65,7 @@ def sheet(pics,path,cols=3,zoom=3):
  pic.resize((pic.width*zoom,pic.height*zoom),0).save(path)
 
 ENTRY, NEXT, PREVIOUS, ENTER = 0xbf, 0xde00, 0xdf00, 0x22
-settings = ['RadioSetup','ModelSetup','RadioHardware','ModelTelemetry','ModelDisplay','ModelHeli','ModelFlightModeOne','ModelLogicalSwitchOne','ModelMixOne','ModelGVarOne','ModelSensor','ModelLimitsOne']
+settings = ['RadioSetup','ModelSetup','RadioHardware','ModelTelemetry','ModelDisplay','ModelHeli','ModelFlightModeOne','ModelLogicalSwitchOne','ModelMixOne','ModelGVarOne','ModelSensor','ModelLimitsOne','ModelExpoOne']
 def popup(n=5):
  name='menuModelSelect'
  u=newPage(name)
@@ -74,11 +77,11 @@ def popup(n=5):
 def renderPopup(u,ev=0):
  page(u,'menuModelSelect',0)
  r=call(u,'runPopupMenu',ev)
- assert val(u,'cnLarge',1)==0
+ assert val(u,'cnLarge',1)==0 and val(u,'cnTable',1)==0
  return r
 if __name__=='__main__':
  pics={}
- for key in settings+['RadioVersion','ModelExposAll','ModelMixAll','ModelCurvesAll','ChannelsView','ModelLimits','ModelSelect','ModelSpecialFunctions','ModelExpoOne','RadioTrainer','ModelFlightModesAll']:
+ for key in settings+['RadioVersion','ModelExposAll','ModelMixAll','ModelCurvesAll','ChannelsView','ModelLimits','ModelSelect','ModelSpecialFunctions','RadioTrainer','ModelFlightModesAll']:
   name='menu'+key
   u=newPage(name)
   p=page(u,name,ENTRY)

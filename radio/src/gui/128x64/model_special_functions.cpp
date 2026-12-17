@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -172,8 +172,8 @@ void menuSpecialFunctions(event_t event, CustomFunctionData * functions, CustomF
   }
 #endif // PCBTARANIS
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    coord_t y = CN_LIST_Y(i);
     uint8_t k = i+menuVerticalOffset;
 
     CustomFunctionData * cfn = &functions[k];
@@ -449,7 +449,7 @@ void menuSpecialFunctions(event_t event, CustomFunctionData * functions, CustomF
     }
 #if defined(NAVIGATION_X7)
     if (sub==k && menuHorizontalPosition<0 && CFN_SWITCH(cfn)) {
-      lcdInvertLine(i+1);
+      lcdInvertLine(y/FH);
     }
 #endif
   }
@@ -457,6 +457,7 @@ void menuSpecialFunctions(event_t event, CustomFunctionData * functions, CustomF
 
 void menuModelSpecialFunctions(event_t event)
 {
+  CN_TABLE;
 #if defined(NAVIGATION_X7)
   const CustomFunctionData * cfn = &g_model.customFn[menuVerticalPosition];
   if (!CFN_SWITCH(cfn) && menuHorizontalPosition < 0 && event==EVT_KEY_BREAK(KEY_ENTER)) {

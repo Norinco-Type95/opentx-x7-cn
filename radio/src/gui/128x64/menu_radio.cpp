@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -22,6 +22,7 @@
 
 void menuRadioSpecialFunctions(event_t event)
 {
+  CN_TABLE;
 #if defined(NAVIGATION_X7)
   const CustomFunctionData * cfn = &g_eeGeneral.customFn[menuVerticalPosition];
   if (!CFN_SWITCH(cfn) && menuHorizontalPosition < 0 && event==EVT_KEY_BREAK(KEY_ENTER)) {

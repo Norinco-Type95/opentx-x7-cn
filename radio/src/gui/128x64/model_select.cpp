@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -82,6 +82,7 @@ void onModelSelectMenu(const char * result)
 
 void menuModelSelect(event_t event)
 {
+  CN_TABLE;
   event_t _event_ = event;
   if ((s_copyMode && IS_KEY_EVT(event, KEY_EXIT)) || event == EVT_KEY_BREAK(KEY_EXIT) || IS_ROTARY_BREAK(event) || IS_ROTARY_LONG(event)) {
     _event_ = 0;
@@ -99,8 +100,8 @@ void menuModelSelect(event_t event)
   switch (event) {
     case EVT_ENTRY:
       menuVerticalPosition = sub = g_eeGeneral.currModel;
-      if (sub >= NUM_BODY_LINES)
-        menuVerticalOffset = sub-(NUM_BODY_LINES-1);
+      if (sub >= CN_LIST_ROWS)
+        menuVerticalOffset = sub-(CN_LIST_ROWS-1);
       s_copyMode = 0;
       s_editMode = EDIT_MODE_INIT;
       break;
@@ -276,9 +277,20 @@ void menuModelSelect(event_t event)
   }
 
 #if defined(EEPROM_RLC)
+#if defined(X7_CN)
+  {
+    CN_SETTINGS;
+    lcdDrawText(51, CN_HEAD_Y, STR_FREE);
+  }
+#else
   lcdDrawText(9*FW-(LEN_FREE-4)*FW-4, 0, STR_FREE);
+#endif
   if (event) reusableBuffer.modelsel.eepromfree = EeFsGetFree();
+#if defined(X7_CN)
+  lcdDrawNumber(78, CN_HEAD_Y, reusableBuffer.modelsel.eepromfree, LEFT);
+#else
   lcdDrawNumber(lcdLastRightPos+3, 0, reusableBuffer.modelsel.eepromfree, LEFT);
+#endif
 #elif defined(EEPROM_RLC)
   lcdDrawText(9*FW-(LEN_FREE-4)*FW, 0, STR_FREE);
   if (event) reusableBuffer.modelsel.eepromfree = EeFsGetFree();
@@ -295,8 +307,8 @@ void menuModelSelect(event_t event)
 
   title(STR_MENUMODELSEL);
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_LIST_ROWS; i++) {
+    coord_t y = CN_LIST_Y(i);
     uint8_t k = i+menuVerticalOffset;
 
     lcdDrawNumber(3*FW+2, y, k+1, RIGHT|LEADING0|((!s_copyMode && sub==k) ? INVERS : 0), 2);

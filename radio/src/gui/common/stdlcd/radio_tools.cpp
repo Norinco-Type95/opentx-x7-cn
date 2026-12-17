@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include "opentx.h"
+#include "table_layout.h"
 
 extern uint8_t g_moduleIdx;
 
@@ -27,10 +28,14 @@ bool addRadioTool(uint8_t index, const char * label)
 {
   if (index >= menuVerticalOffset) {
     uint8_t lineIndex = index - menuVerticalOffset;
-    if (lineIndex < NUM_BODY_LINES) {
+    if (lineIndex < CN_LIST_ROWS) {
       int8_t sub = menuVerticalPosition - HEADER_LINE;
       LcdFlags attr = (sub == index ? INVERS : 0);
+#if defined(X7_CN)
+      coord_t y = CN_LIST_Y(lineIndex);
+#else
       coord_t y = MENU_HEADER_HEIGHT + lineIndex * FH;
+#endif
       lcdDrawNumber(3, y, index + 1, LEADING0 | LEFT, 2);
       lcdDrawText(3 * FW, y, label, (sub == index ? INVERS : 0));
       if (attr && s_editMode > 0) {
@@ -72,6 +77,7 @@ void addRadioScriptTool(uint8_t index, const char * path)
 
 void menuRadioTools(event_t event)
 {
+  CN_TABLE;
   if (event == EVT_ENTRY  || event == EVT_ENTRY_UP) {
     memclear(&reusableBuffer.radioTools, sizeof(reusableBuffer.radioTools));
 #if defined(PXX2)
@@ -135,6 +141,9 @@ void menuRadioTools(event_t event)
 #endif
 
   if (index == 0) {
+#if defined(X7_CN)
+    CN_SETTINGS;
+#endif
     lcdDrawCenteredText(LCD_H/2, STR_NO_TOOLS);
   }
 

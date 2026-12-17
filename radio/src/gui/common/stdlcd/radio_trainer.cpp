@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,7 @@
  */
 
 #include "opentx.h"
+#include "table_layout.h"
 
 #if LCD_W >= 212
   #define TRAINER_CALIB_COLUMN_WIDTH (6 * FW)
@@ -28,6 +29,7 @@
 
 void menuRadioTrainer(event_t event)
 {
+  CN_TABLE;
   uint8_t y;
   bool slave = SLAVE_MODE();
 
@@ -41,11 +43,22 @@ void menuRadioTrainer(event_t event)
   LcdFlags attr;
   LcdFlags blink = ((s_editMode>0) ? BLINK|INVERS : INVERS);
 
+#if defined(X7_CN)
+  // Put the column labels beside the title. All six controls stay visible.
+  {
+    CN_SETTINGS;
+    lcdDrawText(5*FW, CN_HEAD_Y, STR_MODE);
+    lcdDrawText(11*FW, CN_HEAD_Y, "%", RIGHT);
+    lcdDrawText(12*FW, CN_HEAD_Y, STR_SOURCE);
+  }
+  y = CN_LIST_Y(0);
+#else
   lcdDrawText(5*FW, MENU_HEADER_HEIGHT+1, STR_MODE);
   lcdDrawText(11*FW, MENU_HEADER_HEIGHT+1, "%", RIGHT);
   lcdDrawText(12*FW, MENU_HEADER_HEIGHT+1, STR_SOURCE);
 
   y = MENU_HEADER_HEIGHT + 1 + FH;
+#endif
 
   for (uint8_t i=HEADER_LINE; i<HEADER_LINE+NUM_STICKS; i++) {
     uint8_t chan = channelOrder(i+1-HEADER_LINE);
@@ -78,23 +91,23 @@ void menuRadioTrainer(event_t event)
   }
 
   attr = (menuVerticalPosition==HEADER_LINE+4) ? blink : 0;
-  lcdDrawTextAlignedLeft(MENU_HEADER_HEIGHT+1+5*FH, STR_MULTIPLIER);
-  lcdDrawNumber(LEN_MULTIPLIER*FW+3*FW, MENU_HEADER_HEIGHT+1+5*FH, g_eeGeneral.PPM_Multiplier+10, attr|PREC1|RIGHT);
+  lcdDrawTextAlignedLeft(y, STR_MULTIPLIER);
+  lcdDrawNumber(LEN_MULTIPLIER*FW+3*FW, y, g_eeGeneral.PPM_Multiplier+10, attr|PREC1|RIGHT);
   if (attr) CHECK_INCDEC_GENVAR(event, g_eeGeneral.PPM_Multiplier, -10, 40);
 
   attr = (menuVerticalPosition==HEADER_LINE+5) ? INVERS : 0;
   if (attr)
     s_editMode = 0;
-  lcdDrawText(0*FW, MENU_HEADER_HEIGHT+1+6*FH, STR_CAL, attr);
+  lcdDrawText(0*FW, y + FH, STR_CAL, attr);
   for (uint8_t i = 0; i < 4; i++) {
     uint8_t x = 8*FW + (i * TRAINER_CALIB_COLUMN_WIDTH);
     int32_t chVal = ppmInput[i] - g_eeGeneral.trainer.calib[i];
     chVal *= g_eeGeneral.trainer.mix[i].studWeight * 10;
     chVal /= 512;
 #if defined (PPM_UNIT_PERCENT_PREC1)
-    lcdDrawNumber(x, MENU_HEADER_HEIGHT+1+6*FH, chVal, PREC1|RIGHT);
+    lcdDrawNumber(x, y + FH, chVal, PREC1|RIGHT);
 #else
-    lcdDrawNumber(x, MENU_HEADER_HEIGHT+1+6*FH, chVal / 10, RIGHT);
+    lcdDrawNumber(x, y + FH, chVal / 10, RIGHT);
 #endif
   }
 

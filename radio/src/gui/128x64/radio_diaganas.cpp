@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -22,6 +22,7 @@
 
 void menuRadioDiagAnalogs(event_t event)
 {
+  CN_TABLE;
 // TODO enum
 #if defined(TX_CAPACITY_MEASUREMENT)
   #define ANAS_ITEMS_COUNT 3
@@ -33,7 +34,7 @@ void menuRadioDiagAnalogs(event_t event)
 
   SIMPLE_SUBMENU(STR_MENU_RADIO_ANALOGS, HEADER_LINE+ANAS_ITEMS_COUNT);
 
-  coord_t y = MENU_HEADER_HEIGHT + 1;
+  coord_t y = CN_LIST_Y(0);
 
   lcdDrawTextAlignedLeft(y, STICKS_PWM_ENABLED() ? STR_PWM_STICKS_POTS_SLIDERS : STR_STICKS_POTS_SLIDERS);
 

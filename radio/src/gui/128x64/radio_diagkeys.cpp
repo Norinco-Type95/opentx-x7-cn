@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -36,6 +36,7 @@ void displaySwitchState(uint8_t x, uint8_t y, uint8_t sw)
 
 void menuRadioDiagKeys(event_t event)
 {
+  CN_TABLE;
   SIMPLE_SUBMENU(STR_MENU_RADIO_SWITCHES, 1);
 
   lcdDrawText(14*FW, MENU_HEADER_HEIGHT + 1, STR_VTRIM);
@@ -44,7 +45,7 @@ void menuRadioDiagKeys(event_t event)
     coord_t y;
 
     if (i < NUM_TRIMS_KEYS) {
-      y = MENU_HEADER_HEIGHT + 1 + FH + FH*(i/2);
+      y = CN_LIST_Y(1+i/2);
       if (i&1) lcdDraw1bitBitmap(14*FW, y, sticks, i/2, 0);
       displayKeyState(i&1? 20*FW : 18*FW, y, TRM_BASE+i);
     }
@@ -55,7 +56,7 @@ void menuRadioDiagKeys(event_t event)
       displayKeyState(lcdNextPos + 10, y, i);
     }
     else if (i <= KEY_MAX) {
-      y = MENU_HEADER_HEIGHT + 1 + FH * i;
+      y = CN_LIST_Y(i);
       lcdDrawTextAtIndex(0, y, STR_VKEYS, i, 0);
       displayKeyState(5 * FW + 2, y, i);
     }
@@ -69,7 +70,11 @@ void menuRadioDiagKeys(event_t event)
 #elif (NUM_SWITCHES > 6)
     if (i < NUM_SWITCHES) {
       if (SWITCH_EXISTS(i)) {
+#if defined(X7_CN)
+        y = CN_LIST_Y(i > 4 ? i-5 : i);
+#else
         y = (i > 4) ? FH*(i-4) : MENU_HEADER_HEIGHT + FH*i;
+#endif
         getvalue_t val = getValue(MIXSRC_FIRST_SWITCH+i);
         getvalue_t sw = ((val < 0) ? 3*i+1 : ((val == 0) ? 3*i+2 : 3*i+3));
         drawSwitch(i > 4 ? 11*FW-5: 8*FW-9, y, sw, 0, false);

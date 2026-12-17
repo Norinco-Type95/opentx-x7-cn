@@ -185,6 +185,7 @@ void menuModelFlightModeOne(event_t event)
 
 void menuModelFlightModesAll(event_t event)
 {
+  CN_TABLE;
   SIMPLE_MENU(STR_MENUFLIGHTMODES, menuTabModel, MENU_MODEL_FLIGHT_MODES, HEADER_LINE+MAX_FLIGHT_MODES+1);
 
   int8_t sub = menuVerticalPosition - HEADER_LINE;
@@ -208,8 +209,8 @@ void menuModelFlightModesAll(event_t event)
 
   uint8_t att;
   for (uint8_t i=0; i<MAX_FLIGHT_MODES; i++) {
-    int8_t y = 1 + (1+i-menuVerticalOffset)*FH;
-    if (y<1*FH+1 || y>(LCD_LINES-1)*FH+1) continue;
+    if (i < menuVerticalOffset || i >= menuVerticalOffset + CN_LIST_ROWS) continue;
+    coord_t y = CN_LIST_Y(i-menuVerticalOffset);
     att = (i==sub ? INVERS : 0);
     FlightModeData * p = flightModeAddress(i);
     drawFlightMode(0, y, i+1, att|(getFlightMode()==i ? BOLD : 0));
@@ -246,10 +247,10 @@ void menuModelFlightModesAll(event_t event)
     }
   }
 
-  if (menuVerticalOffset < (uint16_t)(MAX_FLIGHT_MODES - (LCD_LINES - 2))) return;
+  if (menuVerticalOffset < (uint16_t)(MAX_FLIGHT_MODES - (CN_LIST_ROWS - 1))) return;
 
-  lcdDrawTextAlignedLeft((LCD_LINES-1)*FH+1, STR_CHECKTRIMS);
-  drawFlightMode(OFS_CHECKTRIMS, (LCD_LINES-1)*FH+1, mixerCurrentFlightMode+1);
+  lcdDrawTextAlignedLeft(CN_LIST_Y(CN_LIST_ROWS-1), STR_CHECKTRIMS);
+  drawFlightMode(OFS_CHECKTRIMS, CN_LIST_Y(CN_LIST_ROWS-1), mixerCurrentFlightMode+1);
   if (sub==MAX_FLIGHT_MODES && !trimsCheckTimer) {
     lcdInvertLastLine();
   }
