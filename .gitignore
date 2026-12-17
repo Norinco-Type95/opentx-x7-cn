@@ -10,3 +10,18 @@ cmake-build-*/
 /*.vscode
 radio/src/tests/googletest*
 radio/src/tests/gtest*.tar.gz
+
+# Modified by Norinco-Type95 on 2026-12-17 to keep X7 backups and builds local.
+/Backups/
+/X7-Update-*/
+/ui-check/
+**/__pycache__/
+*.pyc
+*.flash
+*.bin
+*.BIN
+*.elf
+*.otx
+*.eepe
+*.zip
+.env

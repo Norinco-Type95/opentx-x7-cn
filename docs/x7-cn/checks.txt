@@ -1,0 +1,21 @@
+OpenTX 2.3.15-CN / Q X7 ACCST
+Flash bytes 447076 available 77212
+SHA256 f8f47b9d986953efe2d80ac981505d148559dc482bf42e74c1928feb48d56165
+449 dictionary entries; 391 glyphs at each size; 30 fixed-width option tables checked
+Both font sizes rendered. Truncated token and stray continuation handled.
+RadioSetup 46 cursor positions, forward and reverse OK
+ModelSetup 45 cursor positions, forward and reverse OK
+RadioHardware 24 cursor positions, forward and reverse OK
+ModelTelemetry 14 cursor positions, forward and reverse OK
+ModelDisplay 4 cursor positions, forward and reverse OK
+ModelHeli 8 cursor positions, forward and reverse OK
+ModelFlightModeOne 25 cursor positions, forward and reverse OK
+ModelLogicalSwitchOne 6 cursor positions, forward and reverse OK
+ModelMixOne 15 cursor positions, forward and reverse OK
+ModelGVarOne 15 cursor positions, forward and reverse OK
+ModelSensor 12 cursor positions, forward and reverse OK
+ModelLimitsOne 8 cursor positions, forward and reverse OK
+ModelExpoOne 11 cursor positions, forward and reverse OK
+13 settings screens, 233 cursor positions
+1 to 5 popup entries: 15 action selections and wrap-around OK
+UI emulation only. No USB, physical controls, RF or flight tests.

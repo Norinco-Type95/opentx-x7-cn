@@ -1,0 +1,20 @@
+ModelExposAll 32 items, 12px heading and both directions OK
+ModelMixAll 32 items, 12px heading and both directions OK
+ModelCurvesAll 32 items, 12px heading and both directions OK
+ModelLimits 33 items, 12px heading and both directions OK
+ModelSelect 60 items, 12px heading and both directions OK
+ModelSpecialFunctions 64 items, 12px heading and both directions OK
+ModelFlightModesAll 10 items, 12px heading and both directions OK
+RadioTrainer 6 items, 12px heading and both directions OK
+RadioSpecialFunctions 64 items, 12px heading and both directions OK
+ModelLogicalSwitches 64 items, 12px heading and both directions OK
+ModelFailsafe 8 items, 12px heading and both directions OK
+11 tables; 405 positions
+ModelExpoOne 12px title OK
+ModelCurveOne 12px title OK
+RadioFirmwareOptions 12px title OK
+RadioDiagKeys 12px title OK
+RadioDiagAnalogs 12px title OK
+RadioTools 12px title OK
+RadioCalibration 12px title OK
+Channel/mixer monitor titles, 4 x 8 banks, wrap-around and empty separator rows OK
