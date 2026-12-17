@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -124,12 +124,13 @@ int skipHiddenLines(int noRows, const uint8_t * mstate_tab, int row)
 
 void menuModelDisplay(event_t event)
 {
+  CN_SETTINGS;
   MENU(STR_MENU_DISPLAY, menuTabModel, MENU_MODEL_DISPLAY, HEADER_LINE + ITEM_DISPLAY_MAX, { HEADER_LINE_COLUMNS TELEMETRY_SCREEN_ROWS(0), TELEMETRY_SCREEN_ROWS(1), TELEMETRY_SCREEN_ROWS(2), TELEMETRY_SCREEN_ROWS(3) });
 
   int8_t sub = menuVerticalPosition - HEADER_LINE;
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_ROWS; i++) {
+    coord_t y = CN_ROW_Y(i);
     int k = i + menuVerticalOffset;
     SKIP_HIDDEN_MENU_ROWS(k);
 

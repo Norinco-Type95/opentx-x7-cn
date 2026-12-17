@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -45,6 +45,7 @@ constexpr coord_t SENSOR_3RD_COLUMN = 18 * FW;
 
 void menuModelSensor(event_t event)
 {
+  CN_SETTINGS;
   TelemetrySensor * sensor = & g_model.telemetrySensors[s_currIdx];
 
   SUBMENU(STR_MENUSENSOR, SENSOR_FIELD_MAX, {
@@ -65,15 +66,19 @@ void menuModelSensor(event_t event)
     0 // Logs
   });
 
+#if defined(X7_CN)
+  lcdDrawNumber(40, 2, s_currIdx+1, LEFT);
+#else
   lcdDrawNumber(PSIZE(TR_MENUSENSOR)*FW+1, 0, s_currIdx+1, INVERS|LEFT);
+#endif
 
   if (!isGPSSensor(s_currIdx+1))
     drawSensorCustomValue(SENSOR_2ND_COLUMN, 0, s_currIdx, getValue(MIXSRC_FIRST_TELEM+3*s_currIdx), LEFT);
 
   int8_t sub = menuVerticalPosition;
 
-  for (uint8_t i=0; i<LCD_LINES-1; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_ROWS; i++) {
+    coord_t y = CN_ROW_Y(i);
     uint8_t k = i + menuVerticalOffset;
 
     for (int j=0; j<k; j++) {

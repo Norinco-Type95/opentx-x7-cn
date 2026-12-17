@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -46,6 +46,22 @@
 #define drawFieldLabel(x, y, str)      lcdDrawTextAlignedLeft(y, str)
 
 #define NUM_BODY_LINES                 (LCD_LINES-1)
+// Keep navigation and painting in sync. Dense screens retain their 8 px grid.
+#if defined(X7_CN) && !defined(BOOT)
+extern bool cnLarge;
+struct CnMenuLayout {
+  bool previous;
+  CnMenuLayout(): previous(cnLarge) { cnLarge = true; }
+  ~CnMenuLayout() { cnLarge = previous; }
+};
+#define CN_SETTINGS CnMenuLayout cnLayout
+#define CN_ROWS (cnLarge ? 4 : NUM_BODY_LINES)
+#define CN_ROW_Y(i) (17 + 12 * (i))
+#else
+#define CN_SETTINGS
+#define CN_ROWS NUM_BODY_LINES
+#define CN_ROW_Y(i) (MENU_HEADER_HEIGHT + 1 + (i) * FH)
+#endif
 #define TEXT_VIEWER_LINES              NUM_BODY_LINES
 #define MENU_HEADER_HEIGHT             FH
 

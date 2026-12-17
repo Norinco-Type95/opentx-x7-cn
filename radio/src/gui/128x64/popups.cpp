@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -41,6 +41,13 @@ void drawAlertBox(const char * title, const char * text, const char * action)
 
   lcdDrawSolidFilledRect(0, 0, LCD_W, 32);
 
+#if defined(X7_CN)
+  CN_SETTINGS;
+  if ((text && getTextWidth(text) > LCD_W) || (action && getTextWidth(action) > LCD_W))
+    cnLarge = false;
+  if (text) lcdDrawTextAlignedLeft(37, text);
+  if (action) lcdDrawTextAlignedLeft(53, action);
+#else
   if (text) {
     lcdDrawTextAlignedLeft(5*FH, text);
   }
@@ -49,5 +56,6 @@ void drawAlertBox(const char * title, const char * text, const char * action)
     lcdDrawTextAlignedLeft(7*FH, action);
   }
 
+#endif
 #undef MESSAGE_LCD_OFFSET
 }

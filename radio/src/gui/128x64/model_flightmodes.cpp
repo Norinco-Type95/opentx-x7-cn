@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -60,6 +60,7 @@ bool isTrimModeAvailable(int mode)
 
 void menuModelFlightModeOne(event_t event)
 {
+  CN_SETTINGS;
   FlightModeData * fm = flightModeAddress(s_currIdx);
   drawFlightMode(13*FW, 0, s_currIdx+1, (getFlightMode()==s_currIdx ? BOLD : 0));
 
@@ -85,8 +86,8 @@ void menuModelFlightModeOne(event_t event)
   if (s_currIdx == 0 && sub>=ITEM_MODEL_FLIGHT_MODE_SWITCH)
     sub += VERTICAL_SHIFT;
 
-  for (uint8_t k=0; k<LCD_LINES-1; k++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + k*FH;
+  for (uint8_t k=0; k<CN_ROWS; k++) {
+    coord_t y = CN_ROW_Y(k);
     int8_t i = k + menuVerticalOffset;
 
     if (s_currIdx == 0 && i>=ITEM_MODEL_FLIGHT_MODE_SWITCH) i += VERTICAL_SHIFT;

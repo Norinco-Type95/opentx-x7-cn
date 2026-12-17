@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -55,7 +55,14 @@
 #define LEN_SPECIAL_CHARS 0
 #else
 #include "translations/en.h"
+#if defined(X7_CN) && !defined(BOOT)
+  #include "translations/x7cn.h"
+#endif
 #define LEN_SPECIAL_CHARS 0
+#endif
+
+#ifndef TR_POT_MODES
+  #define TR_POT_MODES "\004""OFF\0""Man\0""Auto"
 #endif
 
 #define PSIZE(x) ( sizeof(x) - 1 )

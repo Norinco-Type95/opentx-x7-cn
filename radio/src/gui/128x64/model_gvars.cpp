@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -64,16 +64,23 @@ enum GVarFields {
 
 void menuModelGVarOne(event_t event)
 {
+  CN_SETTINGS;
   GVarData * gvar = &g_model.gvars[s_currIdxSubMenu];
 
+#if defined(X7_CN)
+  drawStringWithIndex(54, 2, STR_GV, s_currIdxSubMenu+1, 0);
+  drawGVarValue(LCD_W-2, 2, s_currIdxSubMenu, getGVarValue(s_currIdxSubMenu, getFlightMode()), RIGHT);
+  lcdDrawFilledRect(0, 0, LCD_W, 12, SOLID);
+#else
   drawStringWithIndex(PSIZE(TR_GVARS)*FW+FW, 0, STR_GV, s_currIdxSubMenu+1, 0);
   drawGVarValue(32*FW, 0, s_currIdxSubMenu, getGVarValue(s_currIdxSubMenu, getFlightMode()));
   lcdDrawFilledRect(0, 0, LCD_W, FH, SOLID);
+#endif
 
   SIMPLE_SUBMENU(STR_GVARS, GVAR_FIELD_LAST);
 
-  for (int i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i * FH;
+  for (int i=0; i<CN_ROWS; i++) {
+    coord_t y = CN_ROW_Y(i);
     int k = i + menuVerticalOffset;
     LcdFlags attr = (menuVerticalPosition == k ? (s_editMode > 0 ? BLINK | INVERS : INVERS) : 0);
 

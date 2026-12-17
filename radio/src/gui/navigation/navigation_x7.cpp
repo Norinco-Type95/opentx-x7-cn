@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,10 @@
  */
 
 #include "opentx.h"
+
+#ifndef CN_ROWS
+#define CN_ROWS NUM_BODY_LINES
+#endif
 
 vertpos_t menuVerticalOffset;
 int8_t s_editMode;
@@ -403,7 +407,7 @@ void check(event_t event, uint8_t curr, const MenuHandlerFunc * menuTab, uint8_t
     }
   }
   else if (horTab) {
-    if (rowcount > NUM_BODY_LINES) {
+    if (rowcount > CN_ROWS) {
       while (1) {
         vertpos_t firstLine = 0;
         for (int numLines=0; firstLine<rowcount && numLines<menuVerticalOffset; firstLine++) {
@@ -416,7 +420,7 @@ void check(event_t event, uint8_t curr, const MenuHandlerFunc * menuTab, uint8_t
         }
         else {
           vertpos_t lastLine = firstLine;
-          for (int numLines=0; lastLine<rowcount && numLines<NUM_BODY_LINES; lastLine++) {
+          for (int numLines=0; lastLine<rowcount && numLines<CN_ROWS; lastLine++) {
             if (lastLine>=horTabMax || horTab[lastLine] != HIDDEN_ROW) {
               numLines++;
             }
@@ -425,7 +429,7 @@ void check(event_t event, uint8_t curr, const MenuHandlerFunc * menuTab, uint8_t
             menuVerticalOffset++;
           }
           else {
-            linesCount = menuVerticalOffset + NUM_BODY_LINES;
+            linesCount = menuVerticalOffset + CN_ROWS;
             for (int i=lastLine; i<rowcount; i++) {
               if (i>horTabMax || horTab[i] != HIDDEN_ROW) {
                 linesCount++;
@@ -438,8 +442,8 @@ void check(event_t event, uint8_t curr, const MenuHandlerFunc * menuTab, uint8_t
     }
   }
   else {
-    if (l_posVert>=NUM_BODY_LINES+menuVerticalOffset) {
-      menuVerticalOffset = l_posVert-NUM_BODY_LINES+1;
+    if (l_posVert>=CN_ROWS+menuVerticalOffset) {
+      menuVerticalOffset = l_posVert-CN_ROWS+1;
     }
     else if (l_posVert<menuVerticalOffset) {
       menuVerticalOffset = l_posVert;

@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -19,6 +19,11 @@
  */
 
 #include "opentx.h"
+#ifndef CN_ROWS
+#define CN_SETTINGS
+#define CN_ROWS NUM_BODY_LINES
+#define CN_ROW_Y(i) (MENU_HEADER_HEIGHT + 1 + (i) * FH)
+#endif
 
 enum MenuModelHeliItems {
   ITEM_HELI_SWASHTYPE,
@@ -40,12 +45,13 @@ enum MenuModelHeliItems {
 
 void menuModelHeli(event_t event)
 {
+  CN_SETTINGS;
   SIMPLE_MENU(STR_MENUHELISETUP, menuTabModel, MENU_MODEL_HELI, HEADER_LINE+ITEM_HELI_MAX);
 
   uint8_t sub = menuVerticalPosition - HEADER_LINE;
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_ROWS; i++) {
+    coord_t y = CN_ROW_Y(i);
     uint8_t k = i + menuVerticalOffset;
     LcdFlags blink = (s_editMode > 0 ? BLINK|INVERS : INVERS);
     LcdFlags attr = (sub == k ? blink : 0);

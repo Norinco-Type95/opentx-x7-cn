@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -22,6 +22,35 @@
 #include "opentx.h"
 
 display_t displayBuf[DISPLAY_BUFFER_SIZE] __DMA;
+
+#if defined(X7_CN) && !defined(BOOT)
+#include "translations/x7cn_font.inc"
+bool cnLarge = false;
+static_assert(DIM(cn8) == DIM(cn12), "Mismatched Chinese font tables");
+
+// Two-byte UI tokens never overlap ASCII controls, ZCHAR names or OpenTX icons.
+static int cnGlyph(uint8_t lead, const char * s, unsigned left)
+{
+  if (lead >= 0xf0 || !left) return -1;
+  uint8_t trail = uint8_t(s[1]);
+  if ((trail & 0xc0) != 0x80) return -1;
+  unsigned idx = ((lead - 0xe0) << 6) | (trail & 63);
+  return idx < DIM(cn8) ? int(idx) : -1;
+}
+
+// Base EN has ASCII and 19 symbols at 0xc0..0xd2. Guard split tokens.
+static bool cnInvalidByte(uint8_t c)
+{
+  return (c >= 0x80 && c < 0xc0) || c >= 0xd3;
+}
+
+static bool cnUseLarge(const char * s, LcdFlags flags)
+{
+  if (FONTSIZE(flags) == DBLSIZE) return true;
+  // Bracketed buttons share space with adjacent fields (Bind, Range, Set).
+  return cnLarge && !FONTSIZE(flags) && *s != '[';
+}
+#endif
 
 void lcdClear()
 {
@@ -295,6 +324,9 @@ void lcdDrawChar(coord_t x, coord_t y, const unsigned char c)
 uint8_t getTextWidth(const char * s, uint8_t len, LcdFlags flags)
 {
   uint8_t width = 0;
+#if defined(X7_CN) && !defined(BOOT)
+  bool large = cnUseLarge(s, flags);
+#endif
   for (int i = 0; len == 0 || i < len; ++i) {
 #if !defined(BOOT)
     unsigned char c = (flags & ZCHAR) ? zchar2char(*s) : *s;
@@ -304,6 +336,27 @@ uint8_t getTextWidth(const char * s, uint8_t len, LcdFlags flags)
     if (!c) {
       break;
     }
+#if defined(X7_CN) && !defined(BOOT)
+    if (!(flags & ZCHAR) && c >= 0xe0) {
+      if (cnGlyph(c, s, len == 0 || i+1 < len) >= 0) {
+        width += large ? 12 : 8;
+        s += 2;
+        ++i;
+        continue;
+      }
+      c = '?';
+    }
+    if (cnInvalidByte(c)) c = '?';
+    if (!(flags & ZCHAR) && c < 0x20) {
+      if (c == 0x1f && (!len || i+1 < len) && s[1]) {
+        width = uint8_t(*++s);
+        ++i;
+      }
+      else if (c < 0x1d) width += c*FW/2;
+      ++s;
+      continue;
+    }
+#endif
     width += getCharWidth(c, flags) + 1;
     s++;
   }
@@ -327,6 +380,9 @@ void lcdDrawSizedText(coord_t x, coord_t y, const char * s, uint8_t len, LcdFlag
     x -= width / 2;
   }
 
+#if defined(X7_CN) && !defined(BOOT)
+  bool large = len && cnUseLarge(s, flags);
+#endif
   bool setx = false;
   while (len--) {
     unsigned char c;
@@ -348,7 +404,35 @@ void lcdDrawSizedText(coord_t x, coord_t y, const char * s, uint8_t len, LcdFlag
     else if (!c) {
       break;
     }
+#if defined(X7_CN) && !defined(BOOT)
+    else if (!(flags & ZCHAR) && c >= 0xe0) {
+      int glyph = cnGlyph(c, s, len);
+      if (glyph >= 0) {
+        ++s;
+        --len;
+        const uint8_t side = large ? 11 : 7;
+        coord_t top = y;
+        if (large) {
+          if (fontsize == DBLSIZE) top += 2;
+          else if (y >= 2) top -= 2;
+        }
+        if (top >= 0 && top + side <= LCD_H && x >= 0 && x + side <= LCD_W) {
+          lcdNextPos = x - 1;
+          lcdPutPattern(x, top, large ? cn12[glyph] : cn8[glyph], side, side,
+                        flags & (INVERS | BLINK));
+        }
+        x += side + 1;
+      }
+      else {
+        lcdDrawChar(x, y, '?', flags);
+        x = lcdNextPos;
+      }
+    }
+#endif
     else if (c >= 0x20) {
+#if defined(X7_CN) && !defined(BOOT)
+      if (cnInvalidByte(c)) c = '?';
+#endif
       lcdDrawChar(x, y, c, flags);
       x = lcdNextPos;
     }
@@ -423,6 +507,10 @@ void lcdDrawTextAlignedLeft(coord_t y, const char * s)
 #if !defined(BOOT)
 void lcdDrawTextAtIndex(coord_t x, coord_t y, const char * s,uint8_t idx, LcdFlags flags)
 {
+#if defined(X7_CN)
+  if (!idx && (s == STR_INTERNAL_MODULE_PROTOCOLS || s == STR_EXTERNAL_MODULE_PROTOCOLS))
+    return lcdDrawText(x, y, STR_OFF, flags & ~ZCHAR);
+#endif
   uint8_t length;
   length = *(s++);
   lcdDrawSizedText(x, y, s+length*idx, length, flags & ~ZCHAR);

@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -85,6 +85,7 @@ void drawOffsetBar(uint8_t x, uint8_t y, MixData * md)
 
 void menuModelMixOne(event_t event)
 {
+  CN_SETTINGS;
 #if defined(KEYS_GPIO_REG_MDL)
   if (event == EVT_KEY_FIRST(KEY_MODEL)) {
     pushMenu(menuChannelsView);
@@ -109,12 +110,8 @@ void menuModelMixOne(event_t event)
   int8_t sub = menuVerticalPosition;
   int8_t editMode = s_editMode;
 
-  for (int k=0; k<LCD_LINES-1; k++) {
-    coord_t y;
-    if (k >= LCD_LINES-1)
-      y = 1 + (k-LCD_LINES+2)*FH;
-    else
-      y = 1 + (k+1)*FH;
+  for (int k=0; k<CN_ROWS; k++) {
+    coord_t y = CN_ROW_Y(k);
     int8_t i = k;
 
     i += menuVerticalOffset;

@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -25,6 +25,13 @@
 
 void menuCommonCalib(event_t event)
 {
+#if defined(X7_CN)
+  CN_SETTINGS;
+  // Leave the stick graphics starting at row 33 clear.
+  constexpr coord_t instructionY = 12, promptY = 24;
+#else
+  constexpr coord_t instructionY = MENU_HEADER_HEIGHT+FH, promptY = MENU_HEADER_HEIGHT+2*FH;
+#endif
   for (uint8_t i=0; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; i++) { // get low and high vals for sticks and trims
     int16_t vt = anaIn(i);
     reusableBuffer.calib.loVals[i] = min(vt, reusableBuffer.calib.loVals[i]);
@@ -85,14 +92,14 @@ void menuCommonCalib(event_t event)
     case CALIB_START:
       // START CALIBRATION
       if (!READ_ONLY()) {
-        lcdDrawTextAlignedLeft(MENU_HEADER_HEIGHT+2*FH, STR_MENUTOSTART);
+        lcdDrawTextAlignedLeft(promptY, STR_MENUTOSTART);
       }
       break;
 
     case CALIB_SET_MIDPOINT:
       // SET MIDPOINT
-      lcdDrawText(0*FW, MENU_HEADER_HEIGHT+FH, STR_SETMIDPOINT, INVERS);
-      lcdDrawTextAlignedLeft(MENU_HEADER_HEIGHT+2*FH, STR_MENUWHENDONE);
+      lcdDrawText(0*FW, instructionY, STR_SETMIDPOINT, INVERS);
+      lcdDrawTextAlignedLeft(promptY, STR_MENUWHENDONE);
       for (uint8_t i=0; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; i++) {
         reusableBuffer.calib.loVals[i] = 15000;
         reusableBuffer.calib.hiVals[i] = -15000;
@@ -110,8 +117,8 @@ void menuCommonCalib(event_t event)
 
     case CALIB_MOVE_STICKS:
       // MOVE STICKS/POTS
-      lcdDrawText(0*FW, MENU_HEADER_HEIGHT+FH, STR_MOVESTICKSPOTS, INVERS);
-      lcdDrawTextAlignedLeft(MENU_HEADER_HEIGHT+2*FH, STR_MENUWHENDONE);
+      lcdDrawText(0*FW, instructionY, STR_MOVESTICKSPOTS, INVERS);
+      lcdDrawTextAlignedLeft(promptY, STR_MENUWHENDONE);
       for (uint8_t i=0; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; i++) {
         if (abs(reusableBuffer.calib.loVals[i]-reusableBuffer.calib.hiVals[i]) > 50) {
           g_eeGeneral.calib[i].mid = reusableBuffer.calib.midVals[i];

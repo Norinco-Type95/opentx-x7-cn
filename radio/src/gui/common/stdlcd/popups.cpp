@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -107,6 +107,34 @@ const char * runPopupMenu(event_t event)
   const char * result = nullptr;
 
   uint8_t display_count = min<uint8_t>(popupMenuItemsCount, MENU_MAX_DISPLAY_LINES);
+#if defined(X7_CN)
+  // Internal action menus can scroll locally. SD lists use the original window.
+  CnMenuLayout layout;
+  bool wide = !popupMenuTitle && popupMenuOffsetType == MENU_OFFSET_INTERNAL &&
+              popupMenuItemsCount > 0 && popupMenuItemsCount <= POPUP_MENU_MAX_LINES;
+  for (uint8_t i=0; wide && i<popupMenuItemsCount; ++i)
+    wide = popupMenuItems[i] && getTextWidth(popupMenuItems[i]) <= LCD_W-12;
+  if (wide) {
+    display_count = min<uint8_t>(popupMenuItemsCount, 4);
+    const uint16_t index = min<uint16_t>(popupMenuOffset + popupMenuSelectedItem, popupMenuItemsCount-1);
+    popupMenuOffset = min<uint16_t>(popupMenuOffset, popupMenuItemsCount-display_count);
+    if (index < popupMenuOffset) popupMenuOffset = index;
+    if (index >= popupMenuOffset + display_count) popupMenuOffset = index+1-display_count;
+    popupMenuSelectedItem = index - popupMenuOffset;
+    const uint8_t height = 2 + display_count * 13;
+    const uint8_t top = (LCD_H - height) / 2;
+    lcdDrawFilledRect(0, top-1, LCD_W, height+2, SOLID, ERASE);
+    lcdDrawRect(1, top, LCD_W-2, height, SOLID, FORCE);
+    for (uint8_t i=0; i<display_count; ++i) {
+      lcdDrawText(6, top+4+13*i, popupMenuItems[popupMenuOffset+i]);
+      if (i == popupMenuSelectedItem) lcdDrawSolidFilledRect(2, top+1+13*i, LCD_W-4, 13);
+    }
+    if (popupMenuItemsCount > display_count)
+      drawVerticalScrollbar(LCD_W-2, top+1, height-2, popupMenuOffset, popupMenuItemsCount, display_count);
+  }
+  else {
+    cnLarge = false;
+#endif
   uint8_t y = LCD_H / 2 - (popupMenuTitle ? 0 : 3) - (display_count * FH / 2);
 
   // white background
@@ -132,6 +160,9 @@ const char * runPopupMenu(event_t event)
     drawVerticalScrollbar(MENU_X+MENU_W-1, y+1, MENU_MAX_DISPLAY_LINES * (FH+1), popupMenuOffset, popupMenuItemsCount, display_count);
   }
 
+#if defined(X7_CN)
+  }
+#endif
   switch (event) {
 #if defined(ROTARY_ENCODER_NAVIGATION)
     CASE_EVT_ROTARY_LEFT
@@ -150,7 +181,7 @@ const char * runPopupMenu(event_t event)
       else {
         popupMenuSelectedItem = min<uint8_t>(display_count, MENU_MAX_DISPLAY_LINES) - 1;
 #if defined(SDCARD)
-        if (popupMenuItemsCount > MENU_MAX_DISPLAY_LINES) {
+        if (popupMenuItemsCount > display_count) {
           popupMenuOffset = popupMenuItemsCount - display_count;
           result = STR_UPDATE_LIST;
         }

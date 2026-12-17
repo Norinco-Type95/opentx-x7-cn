@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -20,6 +20,10 @@
 
 #include "opentx.h"
 #include "options.h"
+#if defined(X7_CN)
+#include "stamp.h"
+static_assert(EEPROM_VER == 219, "Check X7 EEPROM version");
+#endif
 
 // TODO duplicated code
 #if defined(ROTARY_ENCODER_NAVIGATION)
@@ -236,10 +240,19 @@ enum MenuRadioVersionItems
 
 void menuRadioVersion(event_t event)
 {
+#if defined(X7_CN)
+  CN_SETTINGS;
+#endif
   SIMPLE_MENU(STR_MENUVERSION, menuTabGeneral, MENU_RADIO_VERSION, ITEM_RADIO_VERSION_COUNT);
 
   coord_t y = MENU_HEADER_HEIGHT + 2;
+#if defined(X7_CN)
+  lcdDrawText(6, y+5, "OpenTX " VERSION, BOLD);
+  lcdDrawText(6, y+16, "FW   opentx-x7");
+  lcdDrawText(6, y+26, "EEPR 219");
+#else
   lcdDrawText(FW, y, vers_stamp, SMLSIZE);
+#endif
   y += 5 * (FH - 1);
 
 #if defined(COPROCESSOR)
@@ -260,7 +273,11 @@ void menuRadioVersion(event_t event)
 #endif
 
 #if defined(PCBTARANIS)
+#if defined(X7_CN)
+  lcdDrawText(6, y+4, TR_FIRMWARE_OPTIONS, menuVerticalPosition == ITEM_RADIO_FIRMWARE_OPTIONS ? INVERS : 0);
+#else
   lcdDrawText(INDENT_WIDTH, y, BUTTON(TR_FIRMWARE_OPTIONS), menuVerticalPosition == ITEM_RADIO_FIRMWARE_OPTIONS ? INVERS : 0);
+#endif
   y += FH;
   if (menuVerticalPosition == ITEM_RADIO_FIRMWARE_OPTIONS && event == EVT_KEY_BREAK(KEY_ENTER)) {
     s_editMode = EDIT_SELECT_FIELD;

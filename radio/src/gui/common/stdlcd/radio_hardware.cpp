@@ -1,4 +1,4 @@
-/*
+/* Modified by Norinco-Type95 on 2026-12-17 for the Q X7 Simplified Chinese UI (GPL-2.0-only).
  * Copyright (C) OpenTX
  *
  * Based on code named
@@ -18,7 +18,12 @@
  * GNU General Public License for more details.
  */
 
-#include <opentx.h>
+#include "opentx.h"
+#ifndef CN_ROWS
+#define CN_SETTINGS
+#define CN_ROWS NUM_BODY_LINES
+#define CN_ROW_Y(i) (MENU_HEADER_HEIGHT + 1 + (i) * FH)
+#endif
 
 #if defined(PCBSKY9X)
 #define HW_SETTINGS_COLUMN (2+(15*FW))
@@ -355,6 +360,7 @@ void onFactoryResetConfirm(const char * result)
 
 void menuRadioHardware(event_t event)
 {
+  CN_SETTINGS;
   MENU(STR_HARDWARE, menuTabGeneral, MENU_RADIO_HARDWARE, HEADER_LINE + ITEM_RADIO_HARDWARE_MAX, {
     HEADER_LINE_COLUMNS
     0 /* calibration button */,
@@ -399,8 +405,8 @@ void menuRadioHardware(event_t event)
 #endif
   }
 
-  for (uint8_t i=0; i<NUM_BODY_LINES; i++) {
-    coord_t y = MENU_HEADER_HEIGHT + 1 + i*FH;
+  for (uint8_t i=0; i<CN_ROWS; i++) {
+    coord_t y = CN_ROW_Y(i);
     uint8_t k = i+menuVerticalOffset;
     for (int j=0; j<=k; j++) {
       if (mstate_tab[j+HEADER_LINE] == HIDDEN_ROW) {
