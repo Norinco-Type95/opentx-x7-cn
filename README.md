@@ -6,6 +6,8 @@
 
 **[下载 R2 固件包](https://github.com/Norinco-Type95/opentx-x7-cn/releases/download/v2.3.15-cn-r2/opentx-x7-2.3.15-CN-R2-firmware.zip)** · [发布说明、源码及校验值](https://github.com/Norinco-Type95/opentx-x7-cn/releases/tag/v2.3.15-cn-r2) · [编译与复测](BUILD-X7-CN.md)
 
+> **许可提示**　OpenTX 和中文程序改动采用 GPLv2。上游所含的部分 ST 驱动另受 Liberty V2 的芯片使用与源码再分发条款约束，尚未确认与 GPLv2 合并发行的授权例外。请在使用或再分发前阅读[组件许可与风险说明](docs/x7-cn/LICENSING.md)。
+
 ## R2 屏幕效果
 
 左边是第一版中文菜单，右边是 R2。依次为混控、通道监视、输入编辑和教练设置。图像取自固件模拟运行时的帧缓冲区，通道数值为模拟数据。
